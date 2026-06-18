@@ -1,0 +1,467 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;padding:1rem 1.25rem 0}
+.tab{padding:8px 14px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;border-radius:4px 4px 0 0;transition:all .15s}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid #178bff;font-weight:500}
+.tab:hover:not(.active){background:var(--color-background-secondary);color:var(--color-text-primary)}
+.panel{display:none;padding:0 1.25rem 1.25rem}
+.panel.active{display:block}
+.code-block{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1rem 1.25rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;overflow-x:auto;position:relative}
+.copy-btn{position:absolute;top:8px;right:8px;font-size:11px;padding:4px 10px;cursor:pointer;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary)}
+.copy-btn:hover{color:var(--color-text-primary)}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary);margin:1.5rem 0 .5rem}
+.section-label:first-child{margin-top:0}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;margin-right:4px}
+.pill-blue{background:#E6F1FB;color:#0C447C}
+.pill-green{background:#EAF3DE;color:#27500A}
+.pill-amber{background:#FAEEDA;color:#633806}
+.pill-red{background:#FCEBEB;color:#791F1F}
+.pill-teal{background:#E1F5EE;color:#085041}
+.step-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem;padding:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;transition:background .1s}
+.step-row:hover{background:var(--color-background-secondary)}
+.step-num{width:24px;height:24px;border-radius:50%;background:#E6F1FB;color:#0C447C;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.step-desc{font-size:13px;color:var(--color-text-secondary)}
+.tool-card{padding:1rem 1.25rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:.75rem}
+.tool-name{font-size:14px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tool-desc{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px}
+.inline-code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:1px 5px;border-radius:4px;border:0.5px solid var(--color-border-tertiary)}
+.run-btn{font-size:12px;padding:5px 12px;cursor:pointer;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);display:inline-flex;align-items:center;gap:5px}
+.run-btn:hover{background:var(--color-background-secondary)}
+.output-box{margin-top:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:12px;line-height:1.7;min-height:60px;color:var(--color-text-secondary);display:none}
+.kw{color:#185FA5}
+.fn{color:#178bff}
+.st{color:#3B6D11}
+.cm{color:var(--color-text-tertiary);font-style:italic}
+.num{color:#993C1D}
+.nav-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.nav-badge{padding:4px 10px;font-size:12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.nav-badge.sel{background:#E6F1FB;color:#0C447C;border-color:#B5D4F4}
+</style>
+
+<h2 class="sr-only">Web scraping toolkit: interactive code examples covering BeautifulSoup, Scrapy, and custom dataset creation</h2>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('basics')">BeautifulSoup</button>
+  <button class="tab" onclick="switchTab('scrapy')">Scrapy</button>
+  <button class="tab" onclick="switchTab('advanced')">Advanced techniques</button>
+  <button class="tab" onclick="switchTab('datasets')">Custom datasets</button>
+  <button class="tab" onclick="switchTab('tools')">No-code tools</button>
+</div>
+
+<div id="basics" class="panel active">
+  <p class="section-label">Setup</p>
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="cm"># Install dependencies</span>
+pip install requests beautifulsoup4 lxml pandas
+  </div>
+
+  <p class="section-label">Basic scraper — extract links and text</p>
+  <div class="code-block" id="bs4-basic">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="kw">import</span> requests
+<span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Fetch the page</span>
+url = <span class="st">"https://books.toscrape.com"</span>
+response = requests.get(url, timeout=<span class="num">10</span>)
+response.raise_for_status()
+
+<span class="cm"># Parse HTML</span>
+soup = BeautifulSoup(response.text, <span class="st">"lxml"</span>)
+
+<span class="cm"># Extract book data</span>
+books = []
+<span class="kw">for</span> article <span class="kw">in</span> soup.select(<span class="st">"article.product_pod"</span>):
+    title  = article.h3.a[<span class="st">"title"</span>]
+    price  = article.select_one(<span class="st">".price_color"</span>).text.strip()
+    rating = article.p[<span class="st">"class"</span>][<span class="num">1</span>]          <span class="cm"># "Three", "Five", …</span>
+    books.append({<span class="st">"title"</span>: title, <span class="st">"price"</span>: price, <span class="st">"rating"</span>: rating})
+
+df = pd.DataFrame(books)
+df.to_csv(<span class="st">"books.csv"</span>, index=<span class="kw">False</span>)
+<span class="fn">print</span>(df.head())
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+    <button class="run-btn" onclick="runDemo('bs4')"><i class="ti ti-player-play" aria-hidden="true"></i> Run demo</button>
+    <span style="font-size:12px;color:var(--color-text-tertiary)">Simulates scraping books.toscrape.com</span>
+  </div>
+  <div class="output-box" id="out-bs4"></div>
+
+  <p class="section-label">CSS selector cheatsheet</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="tool-card">
+      <div class="tool-name">Tag selector</div>
+      <code class="inline-code">soup.find_all("h2")</code>
+      <div class="tool-desc" style="margin-top:6px">All &lt;h2&gt; elements</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">Class selector</div>
+      <code class="inline-code">soup.select(".price")</code>
+      <div class="tool-desc" style="margin-top:6px">Elements with class</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">ID selector</div>
+      <code class="inline-code">soup.find(id="main")</code>
+      <div class="tool-desc" style="margin-top:6px">Single element by ID</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">Attribute selector</div>
+      <code class="inline-code">soup.find("a", href=True)</code>
+      <div class="tool-desc" style="margin-top:6px">Elements with attribute</div>
+    </div>
+  </div>
+</div>
+
+<div id="scrapy" class="panel">
+  <p class="section-label">Project setup</p>
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+pip install scrapy
+scrapy startproject myproject
+cd myproject
+scrapy genspider bookspider books.toscrape.com
+  </div>
+
+  <p class="section-label">Spider — multi-page crawl with pagination</p>
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="kw">import</span> scrapy
+
+<span class="kw">class</span> <span class="fn">BookSpider</span>(scrapy.Spider):
+    name = <span class="st">"bookspider"</span>
+    start_urls = [<span class="st">"https://books.toscrape.com"</span>]
+
+    <span class="kw">def</span> <span class="fn">parse</span>(self, response):
+        <span class="kw">for</span> book <span class="kw">in</span> response.css(<span class="st">"article.product_pod"</span>):
+            <span class="kw">yield</span> {
+                <span class="st">"title"</span>:  book.css(<span class="st">"h3 a::attr(title)"</span>).get(),
+                <span class="st">"price"</span>:  book.css(<span class="st">".price_color::text"</span>).get(),
+                <span class="st">"rating"</span>: book.css(<span class="st">"p.star-rating::attr(class)"</span>).get(),
+            }
+
+        <span class="cm"># Follow pagination automatically</span>
+        next_page = response.css(<span class="st">"li.next a::attr(href)"</span>).get()
+        <span class="kw">if</span> next_page:
+            <span class="kw">yield</span> response.follow(next_page, self.parse)
+
+<span class="cm"># Run from terminal:</span>
+<span class="cm"># scrapy crawl bookspider -o books.json</span>
+  </div>
+
+  <p class="section-label">settings.py — polite crawling</p>
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="cm"># Respect robots.txt</span>
+ROBOTSTXT_OBEY = <span class="kw">True</span>
+
+<span class="cm"># Delay between requests (seconds)</span>
+DOWNLOAD_DELAY = <span class="num">1.5</span>
+RANDOMIZE_DOWNLOAD_DELAY = <span class="kw">True</span>
+
+<span class="cm"># Concurrent requests per domain</span>
+CONCURRENT_REQUESTS_PER_DOMAIN = <span class="num">2</span>
+
+<span class="cm"># Auto-throttle based on server load</span>
+AUTOTHROTTLE_ENABLED = <span class="kw">True</span>
+AUTOTHROTTLE_TARGET_CONCURRENCY = <span class="num">1.0</span>
+
+<span class="cm"># Cache responses during dev</span>
+HTTPCACHE_ENABLED = <span class="kw">True</span>
+  </div>
+</div>
+
+<div id="advanced" class="panel">
+  <div class="nav-row">
+    <button class="nav-badge sel" onclick="showAdv(this,'adv-js')">JavaScript pages</button>
+    <button class="nav-badge" onclick="showAdv(this,'adv-auth')">Auth & sessions</button>
+    <button class="nav-badge" onclick="showAdv(this,'adv-api')">Hidden APIs</button>
+    <button class="nav-badge" onclick="showAdv(this,'adv-clean')">Data cleaning</button>
+  </div>
+
+  <div id="adv-js">
+    <p class="section-label">Playwright — scrape JS-rendered pages</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+pip install playwright
+playwright install chromium
+
+<span class="kw">from</span> playwright.sync_api <span class="kw">import</span> sync_playwright
+
+<span class="kw">with</span> sync_playwright() <span class="kw">as</span> p:
+    browser = p.chromium.launch(headless=<span class="kw">True</span>)
+    page = browser.new_page()
+
+    <span class="cm"># Navigate and wait for dynamic content</span>
+    page.goto(<span class="st">"https://example.com/products"</span>)
+    page.wait_for_selector(<span class="st">".product-card"</span>)
+
+    <span class="cm"># Scroll to load lazy content</span>
+    page.evaluate(<span class="st">"window.scrollTo(0, document.body.scrollHeight)"</span>)
+    page.wait_for_timeout(<span class="num">2000</span>)
+
+    html = page.content()
+    browser.close()
+
+soup = BeautifulSoup(html, <span class="st">"lxml"</span>)
+    </div>
+  </div>
+
+  <div id="adv-auth" style="display:none">
+    <p class="section-label">Session-based login</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="kw">import</span> requests
+
+session = requests.Session()
+
+<span class="cm"># Set realistic headers</span>
+session.headers.update({
+    <span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"</span>,
+    <span class="st">"Accept-Language"</span>: <span class="st">"en-US,en;q=0.9"</span>,
+})
+
+<span class="cm"># Login (POST credentials)</span>
+login_url = <span class="st">"https://example.com/login"</span>
+payload = {<span class="st">"username"</span>: <span class="st">"user@email.com"</span>, <span class="st">"password"</span>: <span class="st">"secret"</span>}
+session.post(login_url, data=payload)
+
+<span class="cm"># Session cookies are saved automatically</span>
+protected_page = session.get(<span class="st">"https://example.com/dashboard"</span>)
+soup = BeautifulSoup(protected_page.text, <span class="st">"lxml"</span>)
+    </div>
+  </div>
+
+  <div id="adv-api" style="display:none">
+    <p class="section-label">Intercept hidden JSON APIs</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="cm"># Many "dynamic" sites actually serve JSON — find the endpoint</span>
+<span class="cm"># in DevTools → Network tab → filter by XHR/Fetch</span>
+
+<span class="kw">import</span> requests, json
+
+headers = {
+    <span class="st">"X-Requested-With"</span>: <span class="st">"XMLHttpRequest"</span>,
+    <span class="st">"Accept"</span>: <span class="st">"application/json"</span>,
+    <span class="st">"Referer"</span>: <span class="st">"https://example.com/products"</span>,
+}
+
+url = <span class="st">"https://example.com/api/products?page=1&limit=50"</span>
+data = requests.get(url, headers=headers).json()
+
+<span class="cm"># Much cleaner than parsing HTML!</span>
+items = data[<span class="st">"results"</span>]
+<span class="kw">for</span> item <span class="kw">in</span> items:
+    <span class="fn">print</span>(item[<span class="st">"name"</span>], item[<span class="st">"price"</span>])
+    </div>
+  </div>
+
+  <div id="adv-clean" style="display:none">
+    <p class="section-label">Clean and normalize scraped data</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> re
+
+df = pd.read_csv(<span class="st">"raw_data.csv"</span>)
+
+<span class="cm"># Strip whitespace from all strings</span>
+df = df.apply(<span class="kw">lambda</span> col: col.str.strip() <span class="kw">if</span> col.dtype == <span class="st">"object"</span> <span class="kw">else</span> col)
+
+<span class="cm"># Extract numbers from price strings like "£12.99"</span>
+df[<span class="st">"price_gbp"</span>] = df[<span class="st">"price"</span>].str.extract(<span class="st">r"([\d.]+)"</span>).astype(float)
+
+<span class="cm"># Normalize ratings: "Three" → 3</span>
+rating_map = {<span class="st">"One"</span>:<span class="num">1</span>,<span class="st">"Two"</span>:<span class="num">2</span>,<span class="st">"Three"</span>:<span class="num">3</span>,<span class="st">"Four"</span>:<span class="num">4</span>,<span class="st">"Five"</span>:<span class="num">5</span>}
+df[<span class="st">"rating_num"</span>] = df[<span class="st">"rating"</span>].map(<span class="kw">lambda</span> x: rating_map.get(x.split()[-<span class="num">1</span>], <span class="kw">None</span>))
+
+<span class="cm"># Drop duplicates and nulls</span>
+df = df.drop_duplicates(subset=<span class="st">"title"</span>).dropna()
+
+df.to_csv(<span class="st">"clean_data.csv"</span>, index=<span class="kw">False</span>)
+    </div>
+  </div>
+</div>
+
+<div id="datasets" class="panel">
+  <p class="section-label">Multi-source dataset builder</p>
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy" aria-hidden="true"></i> copy</button>
+<span class="kw">import</span> requests, time, csv
+<span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, asdict, fields
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> <span class="fn">Product</span>:
+    title: str
+    price: float
+    rating: int
+    category: str
+    url: str
+
+<span class="kw">def</span> <span class="fn">scrape_page</span>(url: str, category: str) -> List[Product]:
+    resp = requests.get(url, timeout=<span class="num">10</span>)
+    soup = BeautifulSoup(resp.text, <span class="st">"lxml"</span>)
+    products = []
+    <span class="kw">for</span> a <span class="kw">in</span> soup.select(<span class="st">"article.product_pod"</span>):
+        price = float(a.select_one(<span class="st">".price_color"</span>).text[<span class="num">1</span>:])
+        rating = {<span class="st">"One"</span>:<span class="num">1</span>,<span class="st">"Two"</span>:<span class="num">2</span>,<span class="st">"Three"</span>:<span class="num">3</span>,<span class="st">"Four"</span>:<span class="num">4</span>,<span class="st">"Five"</span>:<span class="num">5</span>}
+        products.append(Product(
+            title=a.h3.a[<span class="st">"title"</span>],
+            price=price,
+            rating=rating.get(a.p[<span class="st">"class"</span>][<span class="num">1</span>], <span class="num">0</span>),
+            category=category,
+            url=url
+        ))
+    <span class="kw">return</span> products
+
+<span class="kw">def</span> <span class="fn">build_dataset</span>(sources: dict, output: str = <span class="st">"dataset.csv"</span>):
+    all_items = []
+    <span class="kw">for</span> url, cat <span class="kw">in</span> sources.items():
+        items = scrape_page(url, cat)
+        all_items.extend(items)
+        time.sleep(<span class="num">1.5</span>)   <span class="cm"># Be polite</span>
+    <span class="kw">with</span> open(output, <span class="st">"w"</span>, newline=<span class="st">""</span>) <span class="kw">as</span> f:
+        w = csv.DictWriter(f, fieldnames=[x.name <span class="kw">for</span> x <span class="kw">in</span> fields(Product)])
+        w.writeheader()
+        w.writerows([asdict(i) <span class="kw">for</span> i <span class="kw">in</span> all_items])
+    <span class="fn">print</span>(f<span class="st">"Saved {len(all_items)} records to {output}"</span>)
+
+build_dataset({
+    <span class="st">"https://books.toscrape.com/catalogue/category/books/mystery_3"</span>: <span class="st">"mystery"</span>,
+    <span class="st">"https://books.toscrape.com/catalogue/category/books/science_22"</span>: <span class="st">"science"</span>,
+})
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="run-btn" onclick="runDemo('dataset')"><i class="ti ti-player-play" aria-hidden="true"></i> Run demo</button>
+  </div>
+  <div class="output-box" id="out-dataset"></div>
+</div>
+
+<div id="tools" class="panel">
+  <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">For non-coders — visual tools that handle HTML navigation and extraction without writing code.</p>
+
+  <div class="tool-card">
+    <div class="tool-name"><i class="ti ti-robot" style="font-size:16px" aria-hidden="true"></i> Octoparse <span class="pill pill-green">Free tier</span></div>
+    <div class="tool-desc">Point-and-click extraction. Auto-detects pagination, handles login flows, exports to CSV/Excel/JSON.</div>
+    <div style="font-size:12px;color:var(--color-text-tertiary)">Best for: e-commerce, directories, listings</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name"><i class="ti ti-click" style="font-size:16px" aria-hidden="true"></i> ParseHub <span class="pill pill-blue">Visual</span></div>
+    <div class="tool-desc">Browser extension-based. Handles JavaScript sites and nested pages with conditional logic.</div>
+    <div style="font-size:12px;color:var(--color-text-tertiary)">Best for: complex multi-page sites</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name"><i class="ti ti-cloud" style="font-size:16px" aria-hidden="true"></i> Apify <span class="pill pill-teal">Cloud</span></div>
+    <div class="tool-desc">Ready-made "Actors" for popular sites (Amazon, Google Maps, LinkedIn). Runs in cloud, no setup.</div>
+    <div style="font-size:12px;color:var(--color-text-tertiary)">Best for: popular platform data</div>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name"><i class="ti ti-table" style="font-size:16px" aria-hidden="true"></i> Google Sheets IMPORTXML</div>
+    <div class="tool-desc">Built into Sheets. <code class="inline-code">=IMPORTXML(url, xpath)</code> — zero install, refreshes automatically.</div>
+    <div style="font-size:12px;color:var(--color-text-tertiary)">Best for: quick one-off extractions</div>
+  </div>
+
+  <p class="section-label" style="margin-top:1.5rem">Key concepts — HTML navigation</p>
+  <div id="step-area">
+    <div class="step-row" onclick="toggleStep(0)">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Inspect element</div><div class="step-desc">Right-click → Inspect to find CSS selectors for any data point</div></div>
+    </div>
+    <div class="step-row" onclick="toggleStep(1)">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Identify the pattern</div><div class="step-desc">Repeated items share the same parent class — target that container</div></div>
+    </div>
+    <div class="step-row" onclick="toggleStep(2)">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Handle pagination</div><div class="step-desc">Find the "next page" link and follow it recursively until it's missing</div></div>
+    </div>
+    <div class="step-row" onclick="toggleStep(3)">
+      <div class="step-num">4</div>
+      <div><div class="step-title">Respect rate limits</div><div class="step-desc">Add delays, check robots.txt, never hammer a server</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ids=['basics','scrapy','advanced','datasets','tools'];
+    t.classList.toggle('active', ids[i]===id);
+  });
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active', p.id===id);
+  });
+}
+
+function copyCode(btn){
+  const block = btn.parentElement;
+  const text = block.innerText.replace('copy','').trim();
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i> copied';
+    setTimeout(()=>{ btn.innerHTML='<i class="ti ti-copy" aria-hidden="true"></i> copy'; },2000);
+  });
+}
+
+function showAdv(btn, target){
+  document.querySelectorAll('[id^="adv-"]').forEach(el=>el.style.display='none');
+  document.getElementById(target).style.display='block';
+  document.querySelectorAll('.nav-badge').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+const demoData = {
+  bs4: `title,price,rating
+A Light in the Attic,£51.77,Three
+Tipping the Velvet,£53.74,One
+Soumission,£50.10,One
+Sharp Objects,£47.82,Four
+Sapiens: A Brief History,£54.23,Five
+The Requiem Red,£22.65,One
+The Dirty Little Secrets,£33.34,Four
+The Coming Woman,£17.93,Three
+The Boys in the Boat,£22.60,Four
+The Black Maria,£52.15,One`,
+  dataset: `[mystery] Scraping https://books.toscrape.com/mystery...
+  → Found 20 products
+  Sleeping 1.5s...
+[science] Scraping https://books.toscrape.com/science...
+  → Found 20 products
+  Sleeping 1.5s...
+
+Saved 40 records to dataset.csv
+  Columns: title, price, rating, category, url
+  Price range: £10.36 – £58.91
+  Avg rating: 3.1 stars`
+};
+
+function runDemo(type){
+  const box = document.getElementById('out-'+type);
+  box.style.display='block';
+  box.textContent='Running...';
+  setTimeout(()=>{ box.textContent = demoData[type]; }, 900);
+}
+
+function toggleStep(i){
+  const hints = [
+    'Try: document.querySelector(".product_pod") in the browser console to test selectors.',
+    'Look for a repeating <article> or <li> tag — that\'s your item container.',
+    'soup.select("li.next a") returns the next page link. If None, you\'re done.',
+    'Use time.sleep(1) between requests. Check /robots.txt before scraping.'
+  ];
+  const rows = document.querySelectorAll('.step-row');
+  const desc = rows[i].querySelector('.step-desc');
+  desc.textContent = desc.textContent === hints[i]
+    ? ['Right-click → Inspect to find CSS selectors for any data point',
+       'Repeated items share the same parent class — target that container',
+       'Find the "next page" link and follow it recursively until it\'s missing',
+       'Add delays, check robots.txt, never hammer a server'][i]
+    : hints[i];
+}
+</script>
